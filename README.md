@@ -13,9 +13,7 @@ To minimize implementation shortfall and inventory risk, two distinct control fr
 2. **Numerical & RL Approaches:** A Backward Induction Dynamic Programming (DP) solver and a custom tabular Q-Learning agent that fully adapt to the shifting state-space.
 
 ## 🧮 Mathematical Framework
-The execution problem is modeled as a Markov Decision Process (MDP) where an agent must liquidate an inventory $q_t$ over a finite horizon $T$. 
-
-The step reward balances the revenue from selling $a_t$ units against a quadratic market impact penalty ($\xi$) and an inventory holding risk penalty ($\lambda$):
+The execution problem is modeled as a Markov Decision Process (MDP) where an agent must liquidate an inventory $q_t$ over a finite horizon $T$. The step reward balances the revenue from selling $a_t$ units against a quadratic market impact penalty ($\xi$) and an inventory holding risk penalty ($\lambda$):
 
 $$r(q_t, a_t, P_t) = a_t P_t - \xi a_t^2 - \lambda q_t^2$$
 
