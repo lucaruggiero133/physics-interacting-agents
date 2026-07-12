@@ -20,6 +20,7 @@ $$r(q_t, a_t, P_t) = a_t P_t - \xi a_t^2 - \lambda q_t^2$$
 
 The objective is to maximize the expected discounted reward, leading to the Bellman equation:
 $$V_t(q_t, P_t, F_t) = \max_{a_t \in [0, q_t]}  \mathbb{E}\left[ r(q_t, a_t, P_t) + \delta V_{t+1}(q_t - a_t, P_{t+1}, F_{t+1}) \right]$$
+
 Subject to the terminal full-liquidation constraint $q_{T+1} = 0$.
 
 ## ⚙️ Architecture & Tech Stack
