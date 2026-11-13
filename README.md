@@ -1,43 +1,53 @@
-# Optimal Liquidation in Adaptive Markets via Reinforcement Learning
+# Optimal Liquidation in Adaptive Markets
 
-![Language](https://img.shields.io/badge/Language-Julia-9558B2.svg)
-![Status](https://img.shields.io/badge/Status-Complete-brightgreen.svg)
+Course project for *Physics of Interacting Agents* (Politecnico di Torino, 2025–26), written in Julia with E. Milione.
 
-## 📌 Executive Summary
-This repository investigates the **Optimal Liquidation Problem** within a non-stationary market environment governed by the **Adaptive Market Hypothesis (AMH)**. 
+## The problem
 
-Unlike traditional execution models (e.g., Almgren-Chriss) that assume Geometric Brownian Motion, this project simulates a complex market microstructure driven by interacting, boundedly rational agents (trend-following Chartists and mean-reverting Fundamentalists). This interaction results in endogenous price dynamics, volatility clustering, and leptokurtic (fat-tailed) returns. 
+A trader must sell an inventory $q_t$ within a finite horizon $T$. The market is not a geometric Brownian motion: prices come from an agent-based model of trend-following chartists and mean-reverting fundamentalists, in the spirit of the Adaptive Market Hypothesis. Their interaction produces fat-tailed returns and volatility clustering.
 
-To minimize implementation shortfall and inventory risk, two distinct control frameworks are derived and compared:
-1. **Analytical Approach:** A closed-form Riccati-style approximation assuming a martingale price process.
-2. **Numerical & RL Approaches:** A Backward Induction Dynamic Programming (DP) solver and a custom tabular Q-Learning agent that fully adapt to the shifting state-space.
+The liquidation is a Markov decision process. Selling $a_t$ units at price $P_t$ earns revenue but pays a quadratic market impact $\xi$, and holding inventory costs $\lambda$:
 
-## 🧮 Mathematical Framework
-The execution problem is modeled as a Markov Decision Process (MDP) where an agent must liquidate an inventory $q_t$ over a finite horizon $T$.
+$$r(q_t, a_t, P_t) = a_t P_t - \xi a_t^2 - \lambda q_t^2 ,$$
 
-The step reward balances the revenue from selling $a_t$ units against a quadratic market impact penalty $\xi$ and an inventory holding risk penalty $\lambda$:
+and the value function obeys the Bellman equation
 
-$$r(q_t, a_t, P_t) = a_t P_t - \xi a_t^2 - \lambda q_t^2$$
+$$V_t(q_t, P_t, F_t) = \max_{a_t \in [0, q_t]} \mathbb{E}\left[ r(q_t, a_t, P_t) + \delta V_{t+1}(q_t - a_t, P_{t+1}, F_{t+1}) \right],$$
 
-The objective is to maximize the expected discounted reward, leading to the Bellman equation:
+with full liquidation at the end, $q_{T+1} = 0$. Here $F_t$ is the fundamental value and $\delta$ the discount factor.
 
-$$V_t(q_t, P_t, F_t) = \max_{a_t \in [0, q_t]}  \mathbb{E}\left[ r(q_t, a_t, P_t) + \delta V_{t+1}(q_t - a_t, P_{t+1}, F_{t+1}) \right]$$
+## Three solutions
 
-Subject to the terminal full-liquidation constraint $q_{T+1} = 0$.
+1. A closed-form approximation that treats the price as a martingale.
+2. Backward-induction dynamic programming on a discretised $(q, P, F)$ grid.
+3. Tabular Q-learning with $\epsilon$-greedy exploration.
 
-## ⚙️ Architecture & Tech Stack
-* **Language:** Julia (Optimized for high-performance numerical computing and fast JIT compilation).
-* **Architecture:** Modularized `src/` engine separating environment simulation, DP baseline, and RL logic.
-* **RL Agent:** Custom-built Tabular Q-Learning utilizing an $\epsilon$-greedy exploration strategy with temporal difference error updates.
+## What the parameter sweeps show
 
-## 📊 Key Findings & Parameter Sensitivity
-Through rigorous parameter sweeps ($\xi, \lambda, \delta$), the project demonstrates a coherent picture of execution strategy under market frictions:
-* **Market Impact ($\xi$):** Higher execution costs systematically penalize aggressive trading, forcing the agent to smooth liquidation over the time horizon (minimizing temporary impact).
-* **Inventory Risk ($\lambda$):** Higher holding penalties force front-loaded execution trajectories, explicitly showing the tension between waiting for better prices vs. holding exposure.
-* **Discount Factor ($\delta$):** At lower discount factors (myopic behavior), the analytical martingale approximation closely matches the numerical solutions. As $\delta \to 1$, the analytical solution diverges, proving the necessity of the Q-Learning and DP agents to account for stochastic intertemporal price feedback.
+- A larger impact cost $\xi$ spreads the selling over the horizon.
+- A larger inventory penalty $\lambda$ moves the selling to the start.
+- For small $\delta$ the closed-form approximation agrees with the numerical solutions; as $\delta \to 1$ it departs from them, because it ignores how today's selling feeds back on future prices.
 
-## 🚀 How to Run
+## Repository
+
+- `src/market_env.jl` — the agent-based market
+- `src/dp_solver.jl` — dynamic programming
+- `src/q_learning.jl` — Q-learning
+- `notebooks/optimal_liquidation_analysis.ipynb` — experiments and figures
+
+## Running it
+
+Julia 1.9 or later, with these packages:
+
+```julia
+using Pkg
+Pkg.add(["Distributions", "StatsBase", "UnPack", "Plots", "IJulia"])
+```
+
+then open the notebook:
+
 ```bash
-git clone [https://github.com/lucaruggiero133/physics-interacting-agents.git](https://github.com/lucaruggiero133/physics-interacting-agents.git)
+git clone https://github.com/lucaruggiero133/physics-interacting-agents.git
 cd physics-interacting-agents
-julia --project=.
+julia -e 'using IJulia; notebook(dir=pwd())'
+```
