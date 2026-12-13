@@ -26,7 +26,7 @@ with full liquidation at the end, $q_{T+1} = 0$. Here $F_t$ is the fundamental v
 
 - A larger impact cost $\xi$ spreads the selling over the horizon.
 - A larger inventory penalty $\lambda$ moves the selling to the start.
-- For small $\delta$ the closed-form approximation agrees with the numerical solutions; as $\delta \to 1$ it departs from them, because it ignores how today's selling feeds back on future prices.
+- For small $\delta$ the closed-form approximation agrees with the numerical solutions; as $\delta \to 1$ it departs from them, because it treats the price as a martingale and ignores its dynamics. In the runs shown the permanent impact is zero ($\eta = 0$), so selling does not move future prices.
 
 ## Repository
 
