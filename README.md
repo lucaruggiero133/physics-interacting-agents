@@ -14,7 +14,7 @@ and the value function obeys the Bellman equation
 
 $$V_t(q_t, P_t, F_t) = \max_{a_t \in [0, q_t]} \mathbb{E}\left[ r(q_t, a_t, P_t) + \delta V_{t+1}(q_t - a_t, P_{t+1}, F_{t+1}) \right],$$
 
-with full liquidation at the end, $q_{T+1} = 0$. Here $F_t$ is the fundamental value and $\delta$ the discount factor.
+where $F_t$ is the fundamental value and $\delta$ the discount factor. The trader is meant to sell everything by the end, $q_{T+1} = 0$, but the code does not impose this as a hard constraint: the terminal value is zero whatever inventory remains, and the inventory penalty $\lambda$ is what pushes the selling.
 
 ## Three solutions
 
